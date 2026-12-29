@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Create a Post</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body>
+    <main class="page narrow">
+    <section class="card">
+    <h1>Create a Post</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <small id="post-character-count" class="muted">0 characters</small>
+        <button type="submit">Share post</button>
+    </form>
+
+    <a href="{% url 'home' %}">Cancel</a>
+    </section>
+    </main>
+</body>
+</html>

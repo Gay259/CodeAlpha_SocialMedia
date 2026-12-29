@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Connect with people, share updates, and join the conversation.">
+    <title>Social Circle | Home</title>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body>
+    <main class="page">
+        <header class="site-header">
+            <div>
+                <h1>Social Circle</h1>
+                <p class="muted">A place to share what matters.</p>
+            </div>
+            <nav class="nav-links" aria-label="Main navigation">
+                {% if user.is_authenticated %}
+                    <span>Welcome, {{ user.username }}!</span>
+                    <a class="button" href="{% url 'create_post' %}">Create a post</a>
+                    <a href="{% url 'profile' %}">Your profile</a>
+                    <form method="POST" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="button secondary" type="submit">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="button" href="{% url 'register' %}">Join Social Circle</a>
+                    <a href="{% url 'login' %}">Log in</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        {% for message in messages %}
+            <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+
+        <section class="feed" aria-label="Recent posts">
+            {% for post in posts %}
+                <article class="card post">
+                    <h2><a href="{% url 'user_profile' post.author.id %}">{{ post.author.username }}</a></h2>
+                    <p class="post-content">{{ post.content|linebreaksbr }}</p>
+                    <small class="muted">{{ post.created_at }}</small>
+                    <p class="like-count">{{ post.like_count }} like{{ post.like_count|pluralize }}</p>
+                    {% if user.is_authenticated %}
+                        <div class="post-actions">
+                            <form method="POST" action="{% url 'toggle_like' post.id %}">
+                                {% csrf_token %}
+                                {% if post.user_liked %}
+                                    <button class="button secondary" type="submit">Unlike</button>
+                                {% else %}
+                                    <button class="button secondary" type="submit">Like</button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    {% endif %}
+
+                    <section class="comments" aria-label="Comments">
+                        <h3>Comments</h3>
+                        {% for comment in post.comments.all %}
+                            <div class="comment">
+                                <strong><a href="{% url 'user_profile' comment.author.id %}">{{ comment.author.username }}</a></strong>
+                                <p>{{ comment.content|linebreaksbr }}</p>
+                                <small class="muted">{{ comment.created_at }}</small>
+                            </div>
+                        {% empty %}
+                            <p class="muted">No comments yet.</p>
+                        {% endfor %}
+
+                        {% if user.is_authenticated %}
+                            <form class="comment-form" method="POST" action="{% url 'add_comment' post.id %}">
+                                {% csrf_token %}
+                                <label for="comment-{{ post.id }}">Add a comment</label>
+                                <textarea id="comment-{{ post.id }}" name="content" rows="2"
+                                          maxlength="500" required
+                                          data-character-count="#comment-count-{{ post.id }}"></textarea>
+                                <small id="comment-count-{{ post.id }}" class="muted">0 characters</small>
+                                <button class="button secondary" type="submit">Comment</button>
+                            </form>
+                        {% endif %}
+                    </section>
+                </article>
+            {% empty %}
+                <section class="card">
+                    <h2>Your feed starts here</h2>
+                    <p class="muted">There are no posts yet. Be the first to share something.</p>
+                    {% if user.is_authenticated %}
+                        <a class="button" href="{% url 'create_post' %}">Create the first post</a>
+                    {% else %}
+                        <a class="button" href="{% url 'register' %}">Create an account</a>
+                    {% endif %}
+                </section>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>

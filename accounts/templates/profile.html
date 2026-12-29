@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>{{ profile.user.username }}'s Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+    <main class="page">
+    <a class="back-link" href="{% url 'home' %}">Home</a>
+    <section class="card profile-card">
+    <h1>{{ profile.user.username }}'s Profile</h1>
+
+    {% if profile.profile_pic %}
+        <img class="avatar" src="{{ profile.profile_pic }}" alt="{{ profile.user.username }}'s profile picture">
+    {% endif %}
+
+    <p class="bio">{{ profile.bio|default:"No bio yet." }}</p>
+    <p class="stats">
+        <strong>{{ follower_count }}</strong> follower{{ follower_count|pluralize }}
+        <span aria-hidden="true"> · </span>
+        <strong>{{ following_count }}</strong> following
+    </p>
+
+    {% if is_own_profile %}
+        <a class="button secondary" href="{% url 'edit_profile' %}">Edit profile</a>
+    {% elif user.is_authenticated %}
+        <form method="POST" action="{% url 'toggle_follow' profile.user.id %}">
+            {% csrf_token %}
+            {% if is_following %}
+                <button class="button secondary" type="submit">Unfollow</button>
+            {% else %}
+                <button class="button" type="submit">Follow</button>
+            {% endif %}
+        </form>
+    {% else %}
+        <a class="button" href="{% url 'login' %}">Log in to follow</a>
+    {% endif %}
+    </section>
+    </main>
+</body>
+</html>
